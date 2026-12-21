@@ -11,6 +11,8 @@ from core import (
     init_db,
     normalize_email,
     rank_resumes,
+    results_to_csv_bytes,
+    results_to_excel_bytes,
     save_ranking_history,
     save_user,
     update_profile,
@@ -318,15 +320,16 @@ def show_dashboard():
                 # Download options
                 col1, col2 = st.columns(2)
                 with col1:
-                    csv = results_df.to_csv(index=False).encode('utf-8')
-                    st.download_button("📥 Download CSV", csv, "ranked_resumes.csv", "text/csv")
+                    csv_bytes = results_to_csv_bytes(results_df)
+                    st.download_button("📥 Download CSV", csv_bytes, "ranked_resumes.csv", "text/csv")
                 with col2:
-                    buffer = io.BytesIO()
-                    with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
-                        results_df.to_excel(writer, index=False)
-                    buffer.seek(0)
-                    st.download_button("📥 Download Excel", buffer, "ranked_resumes.xlsx", 
-                                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                    excel_bytes = results_to_excel_bytes(results_df)
+                    st.download_button(
+                        "📥 Download Excel",
+                        excel_bytes,
+                        "ranked_resumes.xlsx",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    )
             else:
                 st.error("❌ No valid resumes to process")
 
@@ -451,6 +454,8 @@ def main():
             show_dashboard()
         elif st.session_state["current_page"] == "profile":
             show_profile_page()
+
+    render_footer()
 
 if __name__ == "__main__":
     main()

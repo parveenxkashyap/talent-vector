@@ -2,6 +2,7 @@ from contextlib import closing
 from datetime import datetime
 import hashlib
 import hmac
+import io
 import os
 from pathlib import Path
 import sqlite3
@@ -290,3 +291,17 @@ def rank_resumes(job_description: str, resumes: list[str]) -> list[float]:
     resume_vectors = vectors[1:]
     scores = cosine_similarity([job_vector], resume_vectors).flatten()
     return [float(score) for score in scores]
+
+
+def results_to_csv_bytes(results_df: pd.DataFrame) -> bytes:
+    """Serialize ranked resume results to UTF-8 CSV bytes."""
+    return results_df.to_csv(index=False).encode("utf-8")
+
+
+def results_to_excel_bytes(results_df: pd.DataFrame) -> bytes:
+    """Serialize ranked resume results to XLSX bytes."""
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        results_df.to_excel(writer, index=False)
+    buffer.seek(0)
+    return buffer.getvalue()

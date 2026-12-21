@@ -102,3 +102,13 @@ def test_extract_text_from_pdf_handles_empty_and_corrupt_files():
         text_err, err_msg = core.extract_text_from_pdf(io.BytesIO(b"bad"))
     assert text_err is None
     assert "Error extracting text" in err_msg
+
+
+def test_export_helpers_produce_valid_csv_and_xlsx():
+    df = pd.DataFrame({"Rank": [1], "Resume Name": ["a.pdf"], "Match Score": ["90.0%"]})
+    csv_bytes = core.results_to_csv_bytes(df)
+    assert b"Resume Name" in csv_bytes
+    assert b"a.pdf" in csv_bytes
+
+    xlsx_bytes = core.results_to_excel_bytes(df)
+    assert xlsx_bytes[:2] == b"PK"  # Valid ZIP/XLSX container header
