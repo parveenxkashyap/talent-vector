@@ -1,5 +1,7 @@
 # 📄 TalentVector - AI Resume Ranking Platform
 
+[![CI](https://github.com/parveenxkashyap/talent-vector/actions/workflows/ci.yml/badge.svg)](https://github.com/parveenxkashyap/talent-vector/actions/workflows/ci.yml)
+
 Streamlit app that ranks resumes against job descriptions using TF-IDF cosine similarity. Features user authentication, SQLite database, profile management, and ranking history.
 
 ## 🌐 Live Demo
