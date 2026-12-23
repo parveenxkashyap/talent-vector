@@ -36,11 +36,19 @@ streamlit run app.py
 
 ## 📁 Project Structure
 ```
-├── app.py              # Main Streamlit app (all-in-one)
-├── requirements.txt    # Python dependencies
-├── Resume.db          # SQLite DB (auto-generated)
-├── .gitignore         # Ignore local files
-└── README.md          # This file
+├── app.py                    # Streamlit UI
+├── core.py                   # Auth, SQLite persistence, PDF extraction, TF-IDF ranking & exports
+├── tests/test_core.py        # Unit tests
+├── .github/workflows/ci.yml  # GitHub Actions CI
+├── requirements.txt          # Python dependencies
+├── Resume.db                 # SQLite DB (auto-generated)
+├── .gitignore                # Ignore local files
+└── README.md                 # This file
+```
+
+## 🧪 Running Tests
+```bash
+python -m pytest -v tests
 ```
 
 ## 🛠️ Tech Stack

@@ -6,6 +6,7 @@ from core import (
     authenticate_user,
     change_password,
     extract_text_from_pdf,
+    find_keyword_overlap,
     get_user_history,
     get_user_profile,
     init_db,
@@ -289,14 +290,23 @@ def show_dashboard():
             
             if resumes:
                 scores = rank_resumes(job_description, resumes)
-                ranked_resumes = sorted(zip(file_names, scores), key=lambda x: x[1], reverse=True)
+                matched_keywords = [
+                    ", ".join(find_keyword_overlap(job_description, text)) or "—"
+                    for text in resumes
+                ]
+                ranked_resumes = sorted(
+                    zip(file_names, scores, matched_keywords),
+                    key=lambda x: x[1],
+                    reverse=True,
+                )
                 
                 # Create results dataframe
                 results_df = pd.DataFrame({
                     "Rank": range(1, len(ranked_resumes) + 1),
-                    "Resume Name": [name for name, _ in ranked_resumes],
-                    "Match Score": [f"{round(score * 100, 1)}%" for _, score in ranked_resumes],
-                    "Raw Score": [round(score, 4) for _, score in ranked_resumes]
+                    "Resume Name": [name for name, _, _ in ranked_resumes],
+                    "Match Score": [f"{round(score * 100, 1)}%" for _, score, _ in ranked_resumes],
+                    "Matched Keywords": [kw for _, _, kw in ranked_resumes],
+                    "Raw Score": [round(score, 4) for _, score, _ in ranked_resumes]
                 })
                 
                 # Display results

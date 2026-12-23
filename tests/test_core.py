@@ -112,3 +112,13 @@ def test_export_helpers_produce_valid_csv_and_xlsx():
 
     xlsx_bytes = core.results_to_excel_bytes(df)
     assert xlsx_bytes[:2] == b"PK"  # Valid ZIP/XLSX container header
+
+
+def test_find_keyword_overlap_returns_shared_terms():
+    jd = "Looking for a Python FastAPI engineer with Docker and SQLite experience."
+    resume = "Built Python microservices using FastAPI, Docker, and PostgreSQL."
+    overlap = core.find_keyword_overlap(jd, resume, top_n=5)
+    assert "python" in overlap
+    assert "fastapi" in overlap
+    assert "docker" in overlap
+    assert core.find_keyword_overlap("", resume) == []

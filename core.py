@@ -5,6 +5,7 @@ import hmac
 import io
 import os
 from pathlib import Path
+import re
 import sqlite3
 import uuid
 
@@ -305,3 +306,26 @@ def results_to_excel_bytes(results_df: pd.DataFrame) -> bytes:
         results_df.to_excel(writer, index=False)
     buffer.seek(0)
     return buffer.getvalue()
+
+
+def find_keyword_overlap(
+    job_description: str, resume_text: str, top_n: int = 8
+) -> list[str]:
+    """Return up to top_n shared non-trivial terms between job_description and resume_text."""
+    if not job_description or not resume_text or top_n <= 0:
+        return []
+    try:
+        vec = TfidfVectorizer(stop_words="english")
+        matrix = vec.fit_transform([job_description, resume_text]).toarray()
+    except ValueError:
+        return []
+
+    features = vec.get_feature_names_out()
+    jd_weights, res_weights = matrix[0], matrix[1]
+    shared = [
+        (features[i], float(jd_weights[i] * res_weights[i]))
+        for i in range(len(features))
+        if jd_weights[i] > 0 and res_weights[i] > 0
+    ]
+    shared.sort(key=lambda item: (-item[1], item[0]))
+    return [term for term, _ in shared[:top_n]]
